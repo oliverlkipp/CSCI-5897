@@ -1,0 +1,46 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+def SIR_with_demography(dt=0.01, N0=1000, S0=999, I0=1, R0=0,
+                        beta=1, gamma=0.5, mu_birth=0.01, mu_death=0.005):
+    # Initialize lists
+    S, I, R, N, t = [S0], [I0], [R0], [N0], [0]
+
+    # Run simulation until N reaches 1500
+    while N[-1] < 1500:
+        S_t, I_t, R_t, N_t = S[-1], I[-1], R[-1], N[-1]
+
+        dS = mu_birth * N_t - beta * S_t * I_t / N_t - mu_death * S_t
+        dI = beta * S_t * I_t / N_t - gamma * I_t - mu_death * I_t
+        dR = gamma * I_t - mu_death * R_t
+
+        # Forward Euler updates
+        S_next = S_t + dt * dS
+        I_next = I_t + dt * dI
+        R_next = R_t + dt * dR
+        N_next = S_next + I_next + R_next
+
+        S.append(S_next)
+        I.append(I_next)
+        R.append(R_next)
+        N.append(N_next)
+        t.append(t[-1] + dt)
+
+    return np.array(t), np.array(S), np.array(I), np.array(R), np.array(N)
+
+# Run the model
+t, S, I, R, N = SIR_with_demography()
+
+# Plot results
+plt.figure(figsize=(10,6))
+plt.plot(t, S, label="Susceptible")
+plt.plot(t, I, label="Infected")
+plt.plot(t, R, label="Recovered")
+plt.plot(t, N, label="Total Population", linestyle="--", color="black")
+
+plt.xlabel("Time")
+plt.ylabel("Population")
+plt.title("SIR Model with Population Growth\nSimulation by Oliver Kipp")
+plt.legend()
+plt.grid(True)
+plt.show()
